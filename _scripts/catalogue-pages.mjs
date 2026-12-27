@@ -1,5 +1,6 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 export const DEFAULT_SITE_URL = 'https://www.azerothcore.org';
@@ -9,6 +10,7 @@ const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630;
 const CARD_BACKGROUND = '#F6F7F9';
 const CARD_FONT = 'Liberation Sans, DejaVu Sans, Arial, sans-serif';
+const DEFAULT_LOGO_PATH = fileURLToPath(new URL('../images/logo.png', import.meta.url));
 
 const ICON_SIZE = 152;
 const ICON_X = 100;
@@ -298,7 +300,7 @@ function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
-export function renderCardSvg({ name, owner, description, topics, iconHref = null }) {
+export function renderCardSvg({ name, owner, description, topics, iconHref = null, logoHref = null }) {
   const displayName = truncateWithEllipsis(name, NAME_MAX_WIDTH, 64, true);
   const ownerText = owner ? `by ${owner}` : '';
   const displayOwner = truncateWithEllipsis(ownerText, NAME_MAX_WIDTH, 32);
@@ -310,6 +312,10 @@ export function renderCardSvg({ name, owner, description, topics, iconHref = nul
   );
   const badgeRows = layoutTopicBadges(topics);
   const placeholderLetter = truncateWithEllipsis([...collapseWhitespace(name)][0] || '?', 120, 64, true);
+  const logoMarkup = logoHref
+    ? `<image class="catalogue-logo" x="100" y="544" width="48" height="32" preserveAspectRatio="xMidYMid meet" href="${logoHref}" xlink:href="${logoHref}"/>`
+    : '';
+  const footerTitleX = logoHref ? 160 : 100;
 
   const iconMarkup = iconHref
     ? `<image x="${ICON_X}" y="${ICON_Y}" width="${ICON_SIZE}" height="${ICON_SIZE}" preserveAspectRatio="xMidYMid slice" href="${iconHref}" xlink:href="${iconHref}"/>`
@@ -356,7 +362,8 @@ export function renderCardSvg({ name, owner, description, topics, iconHref = nul
     <g>
       ${badgeMarkup}
     </g>
-    <text x="100" y="570" font-family="${CARD_FONT}" font-size="26" font-weight="700" fill="#B4232A">AzerothCore Catalogue</text>
+    ${logoMarkup}
+    <text x="${footerTitleX}" y="570" font-family="${CARD_FONT}" font-size="26" font-weight="700" fill="#B4232A">AzerothCore Catalogue</text>
     <text x="1100" y="570" text-anchor="end" font-family="${CARD_FONT}" font-size="24" fill="#47505D">www.azerothcore.org/catalogue</text>
   </svg>`;
 }
@@ -376,7 +383,7 @@ async function prepareIconHref(iconBuffer) {
   }
 }
 
-export async function renderCardPng(repo, iconBuffer) {
+export async function renderCardPng(repo, iconBuffer, logoHref = null) {
   const iconHref = await prepareIconHref(iconBuffer);
   const svg = renderCardSvg({
     name: repo.name,
@@ -384,6 +391,7 @@ export async function renderCardPng(repo, iconBuffer) {
     description: repo.description,
     topics: repo.topics,
     iconHref,
+    logoHref,
   });
   return sharp(Buffer.from(svg))
     .flatten({ background: CARD_BACKGROUND })
@@ -446,6 +454,7 @@ export async function generateCataloguePages({
   siteUrl = DEFAULT_SITE_URL,
   fetchIcon = async () => null,
   concurrency = 8,
+  logoPath = DEFAULT_LOGO_PATH,
 }) {
   if (!rootDir) {
     throw new Error('rootDir is required');
@@ -454,6 +463,7 @@ export async function generateCataloguePages({
   const repositories = collectRepositories(catalogue);
   const detailsRoot = path.join(rootDir, 'catalogue', 'details');
   const socialRoot = path.join(rootDir, 'images', 'catalogue', 'social');
+  const logoHref = `data:image/png;base64,${(await readFile(logoPath)).toString('base64')}`;
 
   await rm(detailsRoot, { recursive: true, force: true });
   await rm(socialRoot, { recursive: true, force: true });
@@ -479,7 +489,7 @@ export async function generateCataloguePages({
     } catch {
       iconBuffer = null;
     }
-    const png = await renderCardPng(repo, iconBuffer);
+    const png = await renderCardPng(repo, iconBuffer, logoHref);
     await writeFile(path.join(socialRoot, `${repo.id}.png`), png);
   });
 

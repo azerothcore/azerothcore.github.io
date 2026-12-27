@@ -238,4 +238,18 @@ describe('social card layout helpers', () => {
     assert.ok(svg.includes('www.azerothcore.org/catalogue</text>'));
     assert.ok(!svg.includes('www.azerothcore.org/catalogue.html'));
   });
+
+  it('should render the AzerothCore logo in the footer when provided', () => {
+    const svg = renderCardSvg({
+      name: 'mod-example',
+      owner: 'owner',
+      description: 'Example',
+      topics: [],
+      logoHref: 'data:image/png;base64,AAAA',
+    });
+
+    assert.ok(svg.includes('class="catalogue-logo"'));
+    assert.ok(svg.includes('href="data:image/png;base64,AAAA"'));
+    assert.ok(svg.includes('<text x="160" y="570"'));
+  });
 });
