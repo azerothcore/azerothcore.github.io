@@ -22,7 +22,7 @@ jobs:
 
       - name: Build 🔨
         run: |
-          git clone https://github.com/azerothcore/git-catalogue
+          git clone https://github.com/${{ github.repository_owner }}/git-catalogue
           cd git-catalogue
           export NODE_OPTIONS=--openssl-legacy-provider
           npm ci --no-audit --no-fund

@@ -8,8 +8,15 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if page.layout == 'catalogue' %}
+    <base href="/">
+    {% endif %}
     <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    {% if page.canonical_url %}
+    <meta name="description" content="{{ page.description | escape }}">
+    {% else %}
     <meta name="description" content="AzerothCore, the open source MMORPG server application">
+    {% endif %}
     <meta name="author" content="ShinDarth">
 
     <link rel="apple-touch-icon" sizes="180x180" href="{{ '/images/favicon/apple-touch-icon.png' | relative_url }}">
@@ -21,7 +28,27 @@
     <meta name="msapplication-config" content="{{ '/images/favicon/browserconfig.xml' | relative_url }}">
     <meta name="theme-color" content="#000000">
 
+    {% if page.canonical_url %}
+    <title>{{ page.title | escape }}</title>
+    <link rel="canonical" href="{{ page.canonical_url | escape }}">
+    <meta property="og:site_name" content="AzerothCore Catalogue">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ page.og_title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:url" content="{{ page.canonical_url | escape }}">
+    <meta property="og:image" content="{{ page.og_image | escape }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ page.og_image_alt | escape }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page.og_title | escape }}">
+    <meta name="twitter:description" content="{{ page.description | escape }}">
+    <meta name="twitter:image" content="{{ page.og_image | escape }}">
+    <meta name="twitter:image:alt" content="{{ page.og_image_alt | escape }}">
+    {% else %}
     <title>AzerothCore</title>
+    {% endif %}
 
     <script src="{{ '/javascripts/jquery.min.js' | relative_url }}"></script>
 

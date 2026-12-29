@@ -103,6 +103,19 @@ jobs:
             exit 1
           fi
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: _scripts/package-lock.json
+
+      - name: Install catalogue page generator dependencies
+        run: npm ci --prefix _scripts
+
+      - name: Generate catalogue detail pages and social cards
+        run: node _scripts/generate-catalogue-pages.mjs
+
       # Build and deploy the entire site via GitHub Pages so
       # the generated JSON is published without committing it.
       - name: Setup Pages
